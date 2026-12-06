@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PayPilot
 
-## Getting Started
+Interface de gestion de la paie construite avec Next.js et organisée selon
+l'architecture hexagonale.
 
-First, run the development server:
+## Structure
+
+```text
+app/                                  # Routage et layouts Next.js
+src/
+  modules/
+    payroll/                          # Module métier de la paie
+      domain/
+        entities/                     # Entités métier
+        value-objects/                # Objets-valeurs et règles invariantes
+        services/                     # Règles métier impliquant plusieurs entités
+      application/
+        ports/                        # Contrats nécessaires aux cas d'utilisation
+        use-cases/                    # Orchestration des scénarios métier
+      infrastructure/
+        api/                          # Implémentations des ports (API, stockage...)
+        mappers/                      # Conversion entre DTO et modèles métier
+      presentation/
+        components/                   # Composants UI spécifiques à la paie
+        hooks/                        # Hooks React spécifiques au module
+  shared/
+    infrastructure/                   # Adaptateurs réellement partagés
+    presentation/
+      components/                     # Composants UI réellement partagés
+```
+
+Les fichiers `app/page.tsx`, `app/layout.tsx` et les futurs fichiers de route
+restent les points d'entrée Next.js. Ils affichent l'interface et délèguent les
+opérations métier aux cas d'utilisation; les règles métier ne doivent pas être
+placées dans les pages ou les composants React.
+
+## Règles de dépendance
+
+- `domain` reste indépendant de Next.js, React, du navigateur et des services externes.
+- `application` orchestre les cas d'utilisation et définit dans `ports/` les
+  contrats dont il a besoin.
+- `infrastructure` implémente ces contrats et dépend des couches internes.
+- `presentation` et les routes Next.js appellent `application`; elles ne
+  contiennent pas de règles métier.
+- `shared` ne contient que du code réutilisé par plusieurs modules métier.
+
+Le projet étant actuellement un frontend sans contrat backend défini, les
+adaptateurs API et les règles de calcul de paie seront ajoutés lorsque leurs
+interfaces et exigences métier seront connues.
+
+## Développement
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+L'application est disponible à l'adresse [http://localhost:3000](http://localhost:3000).
